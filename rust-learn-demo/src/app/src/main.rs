@@ -1,9 +1,11 @@
 use axum::{http::StatusCode, routing::get, Json, Router};
 use serde_json::{json, Value};
-use sqlx::{Sqlite, SqlitePool};
+use sqlx::SqlitePool;
+use state::AppState;
 use tokio::net::TcpListener;
 
 mod api;
+mod state;
 use api::orders::orders_router;
 use api::users::users_router; // 引入 users 路由
 
@@ -42,14 +44,30 @@ async fn main() {
         .await
         .unwrap();
 
+    sqlx::query("INSERT OR IGNORE INTO orders (id, code) VALUES (1, 'SH001')")
+        .execute(&mut *tx)
+        .await
+        .unwrap();
+
+    sqlx::query("INSERT OR IGNORE INTO orders (id, code) VALUES (2, 'SH002')")
+        .execute(&mut *tx)
+        .await
+        .unwrap();
+
     tx.commit().await.expect("Failed to commit transaction");
 
-    let app: Router<_> = Router::new()
+    let state = AppState {
+        app_name: "app".into(),
+        db: pool,
+    };
+
+    let app = Router::new()
         .route("/", get(index))
         // .fallback(not_found)
         .fallback(fallback)
         .merge(users_router())
-        .merge(orders_router());
+        .merge(orders_router())
+        .with_state(state);
 
     let listener = TcpListener::bind("127.0.0.1:3000").await.unwrap();
     axum::serve(listener, app).await.unwrap();
@@ -71,10 +89,4 @@ async fn fallback() -> (StatusCode, Json<Value>) {
             "message":"API不存在"
         })),
     )
-}
-
-#[derive(Clone)]
-struct AppState {
-    app_name: String,
-    db: SqlitePool, // 加入连接池
 }

@@ -1,6 +1,30 @@
 use proc_macro::TokenStream;
 use quote::{format_ident, quote};
-use syn::{parse_macro_input, ItemFn, LitStr, Visibility};
+use syn::{
+    parse_macro_input, FnArg, GenericArgument, ItemFn, LitStr, PathArguments, Type, Visibility,
+};
+
+fn state_type(input_fn: &ItemFn) -> Option<Type> {
+    input_fn.sig.inputs.iter().find_map(|arg| {
+        let FnArg::Typed(pat_type) = arg else {
+            return None;
+        };
+        let Type::Path(type_path) = &*pat_type.ty else {
+            return None;
+        };
+        let segment = type_path.path.segments.last()?;
+        if segment.ident != "State" {
+            return None;
+        }
+        let PathArguments::AngleBracketed(args) = &segment.arguments else {
+            return None;
+        };
+        match args.args.first()? {
+            GenericArgument::Type(ty) => Some(ty.clone()),
+            _ => None,
+        }
+    })
+}
 
 fn expand_route(method: &str, attr: TokenStream, item: TokenStream) -> TokenStream {
     let path = parse_macro_input!(attr as LitStr);
@@ -10,17 +34,33 @@ fn expand_route(method: &str, attr: TokenStream, item: TokenStream) -> TokenStre
     let fn_vis = input_fn.vis.clone();
     let inner_fn_name = format_ident!("__inner_{}", fn_name);
     let method_ident = format_ident!("{}", method);
+    let state_ty = state_type(&input_fn);
 
     let mut inner_fn = input_fn;
     inner_fn.sig.ident = inner_fn_name.clone();
     inner_fn.vis = Visibility::Inherited;
 
+    let router_fn = match state_ty {
+        Some(state_ty) => quote! {
+            #fn_vis fn #fn_name() -> axum::Router<#state_ty> {
+                axum::Router::<#state_ty>::new()
+                    .route(#path, axum::routing::#method_ident(#inner_fn_name))
+            }
+        },
+        None => quote! {
+            #fn_vis fn #fn_name<S>() -> axum::Router<S>
+            where
+                S: Clone + Send + Sync + 'static,
+            {
+                axum::Router::new().route(#path, axum::routing::#method_ident(#inner_fn_name))
+            }
+        },
+    };
+
     let expanded = quote! {
         #inner_fn
 
-        #fn_vis fn #fn_name() -> axum::Router {
-            axum::Router::new().route(#path, axum::routing::#method_ident(#inner_fn_name))
-        }
+        #router_fn
     };
 
     expanded.into()

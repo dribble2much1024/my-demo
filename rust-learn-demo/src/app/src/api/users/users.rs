@@ -1,6 +1,8 @@
 use axum::{extract::Path, http::StatusCode, routing::get, Json, Router};
 use serde::{Deserialize, Serialize};
 
+use crate::state::AppState;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct User {
     id: u64,
@@ -17,8 +19,8 @@ struct UpdateUser {
     name: String,
 }
 
-pub fn users_router() -> Router {
-    Router::new().nest(
+pub fn users_router() -> Router<AppState> {
+    Router::<AppState>::new().nest(
         "/users",
         Router::new()
             .route("/", get(list_users).post(create_user))

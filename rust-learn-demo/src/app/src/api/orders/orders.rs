@@ -1,36 +1,43 @@
-use axum::{extract::Path, routing::get, Json, Router};
+use axum::{
+    extract::{Path, State},
+    http::StatusCode,
+    routing::get,
+    Json, Router,
+};
 use axum_macros::get;
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+use crate::state::AppState;
+
+#[derive(Debug, Clone, Serialize, Deserialize, sqlx::FromRow)]
 struct Order {
     id: u64,
     code: String,
 }
 
-pub fn orders_router() -> Router {
-    Router::new()
-        .nest("/orders", Router::new().route("/", get(list_orders)))
+pub fn orders_router() -> Router<AppState> {
+    Router::<AppState>::new()
         .merge(get_order())
+        .nest("/orders", Router::new().route("/", get(list_orders)))
 }
 
-async fn list_orders() -> Json<Vec<Order>> {
-    Json(vec![
-        Order {
-            id: 1,
-            code: "SH001".into(),
-        },
-        Order {
-            id: 2,
-            code: "SH002".into(),
-        },
-    ])
+async fn list_orders(State(state): State<AppState>) -> Result<Json<Vec<Order>>, StatusCode> {
+    let orders = sqlx::query_as::<_, Order>("SELECT id, code FROM orders")
+        .fetch_all(&state.db)
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    Ok(Json(orders))
 }
 
 #[get("/orders/{id}")]
-async fn get_order(Path(id): Path<u64>) -> Json<Order> {
-    Json(Order {
-        id,
-        code: format!("SH{id:03}"),
-    })
+async fn get_order(
+    Path(id): Path<u64>,
+    State(state): State<AppState>,
+) -> Result<Json<Order>, StatusCode> {
+    let order = sqlx::query_as::<_, Order>("SELECT id, code FROM orders WHERE id = ?")
+        .bind(id as i64)
+        .fetch_optional(&state.db)
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    order.map(Json).ok_or(StatusCode::NOT_FOUND)
 }
