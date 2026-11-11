@@ -6,19 +6,24 @@ use syn::{
 
 fn state_type(input_fn: &ItemFn) -> Option<Type> {
     input_fn.sig.inputs.iter().find_map(|arg| {
+        // 过滤掉 self 参数
         let FnArg::Typed(pat_type) = arg else {
             return None;
         };
+        // 检查参数类型是否是路径类型
         let Type::Path(type_path) = &*pat_type.ty else {
             return None;
         };
+        // 获取类型路径的最后一段
         let segment = type_path.path.segments.last()?;
         if segment.ident != "State" {
             return None;
         }
+        // 获取尖括号里的泛型参数
         let PathArguments::AngleBracketed(args) = &segment.arguments else {
             return None;
         };
+        // 提取泛型参数里的具体类型
         match args.args.first()? {
             GenericArgument::Type(ty) => Some(ty.clone()),
             _ => None,
