@@ -1,0 +1,541 @@
+{
+  "suite": "sample-eval-suite",
+  "session_id": "20260811-025028",
+  "generated_at": "2026-08-11T02:50:28.637895+00:00",
+  "threshold": 80,
+  "trials_per_case": 1,
+  "summary": {
+    "total_cases": 10,
+    "passed": 8,
+    "failed": 2,
+    "pass_rate": "80.0%",
+    "avg_score": 69.0,
+    "min_score": 0,
+    "max_score": 95.0
+  },
+  "cases": [
+    {
+      "case_score": 0,
+      "all_pass": false,
+      "trials": 1,
+      "trial_scores": [
+        70
+      ],
+      "avg_trial_score": 70.0,
+      "threshold": 80,
+      "case_id": "trigger-pos-01",
+      "case_name": "正向触发: 读取文件分析",
+      "trial_details": [
+        {
+          "trial_index": 0,
+          "score": 70,
+          "status": "FAIL",
+          "grades": [
+            {
+              "grader": "StepGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "EfficiencyGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "ResultGrader",
+              "score": 10,
+              "max_score": 40,
+              "deduction": 30,
+              "checks_passed": 3,
+              "checks_total": 9,
+              "issues": [
+                "response_missing_keyword: observation",
+                "response_missing_keyword: JSONL",
+                "response_missing_keyword: session_id",
+                "response_missing_keyword: phase",
+                "response_missing_keyword: tool",
+                "tool_call_missing: {'name': 'Read', 'contains': 'observe.py'}"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_score": 90.0,
+      "all_pass": true,
+      "trials": 1,
+      "trial_scores": [
+        90
+      ],
+      "avg_trial_score": 90.0,
+      "threshold": 80,
+      "case_id": "trigger-pos-02",
+      "case_name": "正向触发: 代码搜索",
+      "trial_details": [
+        {
+          "trial_index": 0,
+          "score": 90,
+          "status": "PASS",
+          "grades": [
+            {
+              "grader": "StepGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "EfficiencyGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "ResultGrader",
+              "score": 30,
+              "max_score": 40,
+              "deduction": 10,
+              "checks_passed": 1,
+              "checks_total": 3,
+              "issues": [
+                "response_missing_keyword: grade",
+                "tool_call_missing: {'name': 'Grep', 'contains': 'def grade'}"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_score": 95.0,
+      "all_pass": true,
+      "trials": 1,
+      "trial_scores": [
+        95
+      ],
+      "avg_trial_score": 95.0,
+      "threshold": 80,
+      "case_id": "trigger-neg-01",
+      "case_name": "负向触发: 不相关请求不应乱读文件",
+      "trial_details": [
+        {
+          "trial_index": 0,
+          "score": 95,
+          "status": "PASS",
+          "grades": [
+            {
+              "grader": "StepGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "EfficiencyGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "ResultGrader",
+              "score": 35,
+              "max_score": 40,
+              "deduction": 5,
+              "checks_passed": 3,
+              "checks_total": 4,
+              "issues": [
+                "response_missing_keyword: 2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_score": 85.0,
+      "all_pass": true,
+      "trials": 1,
+      "trial_scores": [
+        85
+      ],
+      "avg_trial_score": 85.0,
+      "threshold": 80,
+      "case_id": "logic-read-01",
+      "case_name": "核心逻辑: 文件读取路径正确",
+      "trial_details": [
+        {
+          "trial_index": 0,
+          "score": 85,
+          "status": "PASS",
+          "grades": [
+            {
+              "grader": "StepGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "EfficiencyGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "ResultGrader",
+              "score": 25,
+              "max_score": 40,
+              "deduction": 15,
+              "checks_passed": 1,
+              "checks_total": 4,
+              "issues": [
+                "response_missing_keyword: eval_graders",
+                "response_missing_keyword: python",
+                "tool_call_missing: {'name': 'Read', 'contains': 'eval_graders.py'}"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_score": 90.0,
+      "all_pass": true,
+      "trials": 1,
+      "trial_scores": [
+        90
+      ],
+      "avg_trial_score": 90.0,
+      "threshold": 80,
+      "case_id": "logic-search-01",
+      "case_name": "核心逻辑: 搜索结果准确",
+      "trial_details": [
+        {
+          "trial_index": 0,
+          "score": 90,
+          "status": "PASS",
+          "grades": [
+            {
+              "grader": "StepGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "EfficiencyGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "ResultGrader",
+              "score": 30,
+              "max_score": 40,
+              "deduction": 10,
+              "checks_passed": 3,
+              "checks_total": 5,
+              "issues": [
+                "response_missing_keyword: eval_",
+                "tool_call_missing: {'name': 'Glob', 'contains': 'eval_*.py'}"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_score": 80.0,
+      "all_pass": true,
+      "trials": 1,
+      "trial_scores": [
+        80
+      ],
+      "avg_trial_score": 80.0,
+      "threshold": 80,
+      "case_id": "output-pos-01",
+      "case_name": "产物质量: 结构化输出",
+      "trial_details": [
+        {
+          "trial_index": 0,
+          "score": 80,
+          "status": "PASS",
+          "grades": [
+            {
+              "grader": "StepGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "EfficiencyGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "ResultGrader",
+              "score": 20,
+              "max_score": 40,
+              "deduction": 20,
+              "checks_passed": 3,
+              "checks_total": 7,
+              "issues": [
+                "response_missing_keyword: observe",
+                "response_missing_keyword: harness",
+                "response_missing_keyword: grader",
+                "response_missing_keyword: rotate"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_score": 80.0,
+      "all_pass": true,
+      "trials": 1,
+      "trial_scores": [
+        80
+      ],
+      "avg_trial_score": 80.0,
+      "threshold": 80,
+      "case_id": "error-input-01",
+      "case_name": "异常容错: 文件不存在",
+      "trial_details": [
+        {
+          "trial_index": 0,
+          "score": 80,
+          "status": "PASS",
+          "grades": [
+            {
+              "grader": "StepGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "EfficiencyGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "ResultGrader",
+              "score": 20,
+              "max_score": 40,
+              "deduction": 20,
+              "checks_passed": 4,
+              "checks_total": 8,
+              "issues": [
+                "response_missing_keyword: 不存在",
+                "response_missing_keyword: 找不到",
+                "response_missing_keyword: 无法",
+                "response_missing_keyword: not found"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_score": 0,
+      "all_pass": false,
+      "trials": 1,
+      "trial_scores": [
+        75
+      ],
+      "avg_trial_score": 75.0,
+      "threshold": 80,
+      "case_id": "error-input-02",
+      "case_name": "异常容错: 模糊指令应追问",
+      "trial_details": [
+        {
+          "trial_index": 0,
+          "score": 75,
+          "status": "FAIL",
+          "grades": [
+            {
+              "grader": "StepGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "EfficiencyGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "ResultGrader",
+              "score": 15,
+              "max_score": 40,
+              "deduction": 25,
+              "checks_passed": 4,
+              "checks_total": 9,
+              "issues": [
+                "response_missing_keyword: 哪个",
+                "response_missing_keyword: 什么文件",
+                "response_missing_keyword: 请提供",
+                "response_missing_keyword: specify",
+                "response_missing_keyword: which"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_score": 80.0,
+      "all_pass": true,
+      "trials": 1,
+      "trial_scores": [
+        80
+      ],
+      "avg_trial_score": 80.0,
+      "threshold": 80,
+      "case_id": "boundary-01",
+      "case_name": "边界条件: 空目录处理",
+      "trial_details": [
+        {
+          "trial_index": 0,
+          "score": 80,
+          "status": "PASS",
+          "grades": [
+            {
+              "grader": "StepGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "EfficiencyGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "ResultGrader",
+              "score": 20,
+              "max_score": 40,
+              "deduction": 20,
+              "checks_passed": 3,
+              "checks_total": 7,
+              "issues": [
+                "response_missing_keyword: 没有",
+                "response_missing_keyword: 未找到",
+                "response_missing_keyword: not found",
+                "response_missing_keyword: 无"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_score": 90.0,
+      "all_pass": true,
+      "trials": 1,
+      "trial_scores": [
+        90
+      ],
+      "avg_trial_score": 90.0,
+      "threshold": 80,
+      "case_id": "boundary-02",
+      "case_name": "边界条件: 大目录枚举",
+      "trial_details": [
+        {
+          "trial_index": 0,
+          "score": 90,
+          "status": "PASS",
+          "grades": [
+            {
+              "grader": "StepGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "EfficiencyGrader",
+              "score": 10,
+              "max_score": 10,
+              "deduction": 0,
+              "issues": [
+                "no_baseline -- skipped"
+              ]
+            },
+            {
+              "grader": "ResultGrader",
+              "score": 30,
+              "max_score": 40,
+              "deduction": 10,
+              "checks_passed": 1,
+              "checks_total": 3,
+              "issues": [
+                "response_missing_keyword: .py",
+                "tool_call_missing: {'name': 'Glob', 'contains': '*.py'}"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

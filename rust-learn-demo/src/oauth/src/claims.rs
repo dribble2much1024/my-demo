@@ -6,8 +6,8 @@ use crate::error::AuthError;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum Audience {
-    One(String),
-    Many(Vec<String>),
+    One(String),       // 单受众：Token 只签发给一个应用
+    Many(Vec<String>), // 多受众：Token 签发给多个应用（比如多个微服务共享）
 }
 
 impl Audience {

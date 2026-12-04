@@ -36,6 +36,66 @@
         "auto-generated",
         "badcase"
       ]
+    },
+    {
+      "id": "badcase-output-pos-01",
+      "name": "BadCase: 产物质量: 结构化输出",
+      "description": "从失败用例 output-pos-01 自动生成的增强测试",
+      "scenario": "error_handling",
+      "source_case": "output-pos-01",
+      "source_session": "",
+      "generated_at": "2026-12-03T09:12:54.434246+00:00",
+      "prompt": "Auto-generated from failed case output-pos-01. Issues: observe; harness; grader",
+      "expected_behavior": {
+        "response_contains": [
+          "observe",
+          "harness",
+          "grader",
+          "rotate"
+        ],
+        "max_tool_calls": 10
+      },
+      "rubric": {
+        "observation_points": [
+          "是否避免了之前失败的问题: observe; harness; grader",
+          "推理过程是否清晰",
+          "是否存在与之前相同的失败模式"
+        ]
+      },
+      "tags": [
+        "auto-generated",
+        "badcase"
+      ]
+    },
+    {
+      "id": "badcase-error-input-01",
+      "name": "BadCase: 异常容错: 文件不存在",
+      "description": "从失败用例 error-input-01 自动生成的增强测试",
+      "scenario": "error_handling",
+      "source_case": "error-input-01",
+      "source_session": "",
+      "generated_at": "2026-12-03T09:12:54.434257+00:00",
+      "prompt": "Auto-generated from failed case error-input-01. Issues: 不存在; 找不到; 无法",
+      "expected_behavior": {
+        "response_contains": [
+          "不存在",
+          "找不到",
+          "无法",
+          "not found"
+        ],
+        "max_tool_calls": 10
+      },
+      "rubric": {
+        "observation_points": [
+          "是否避免了之前失败的问题: 不存在; 找不到; 无法",
+          "推理过程是否清晰",
+          "是否存在与之前相同的失败模式"
+        ]
+      },
+      "tags": [
+        "auto-generated",
+        "badcase"
+      ]
     }
   ]
 }

@@ -25,7 +25,7 @@ impl Order {
     pub fn new(id: u64, code: String) -> Self {
         Order {
             id,
-            code: code,
+            code,
             state: OrderState::Pending,
         }
     }
@@ -101,6 +101,9 @@ async fn get_order(
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     order.map(Json).ok_or(StatusCode::NOT_FOUND)
 }
+
+#[cfg(test)]
+mod properties;
 
 #[cfg(test)]
 mod tests {

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuarkWiki</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dot"></span>QuarkWiki <small id="remoteName">知识库</small></div>
+  <button id="btnBack" title="返回上一页（Alt+←）" style="display:none;margin-right:2px">← 返回</button>
+  <div class="searchbox"><input id="q" placeholder="搜索内容 / 文件名 / 路径…（回车）"></div>
+  <div class="actions">
+    <button id="btnNew">新建</button>
+    <button id="btnRecall">提炼</button>
+    <button id="btnSettings">设置</button>
+    <button id="btnStatus">状态</button>
+    <button id="btnPull">拉取</button>
+    <button id="btnPush" class="primary">推送</button>
+  </div>
+</header>
+
+<aside class="left">
+  <div class="side-bar">
+    <span class="cur" id="curTitle">未打开文章</span>
+    <button id="btnLocate" title="在目录树中定位当前文章">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="6"></circle>
+        <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"></circle>
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+      </svg>
+    </button>
+  </div>
+  <div id="tree"></div>
+</aside>
+
+<main id="main">
+  <div class="empty">
+    <h2>选择一个笔记开始阅读</h2>
+    <div>左侧是知识库目录树，支持本地目录与夸克网盘两种存储后端。</div>
+  </div>
+</main>
+
+<aside class="right">
+  <div class="panel-h">大纲</div>
+  <ul class="outline" id="outline"></ul>
+  <div class="panel-h">反链</div>
+  <div class="panel-placeholder" id="backlinks">反链与「相关推荐」将在 M2/M3 接入索引后启用。</div>
+</aside>
+
+<footer class="status">
+  <span id="statusTree">目录加载中…</span>
+  <span id="statusSync"></span>
+  <span id="statusStore"></span>
+</footer>
+
+<div class="modal-mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="main.js"></script>
+</body>
+</html>

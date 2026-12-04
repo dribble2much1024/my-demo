@@ -1,0 +1,14 @@
+---
+source: src/app/src/api/orders/orders/properties.rs
+expression: order
+---
+{
+  "id": 1001,
+  "code": "SF1001234",
+  "state": {
+    "Shipped": {
+      "amount": 29900,
+      "tracking": "SF1001234"
+    }
+  }
+}

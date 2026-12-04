@@ -1,0 +1,8 @@
+---
+source: src/oauth/tests/snapshots.rs
+expression: parse_body(&body)
+---
+{
+  "ok": true,
+  "sub": "alice"
+}

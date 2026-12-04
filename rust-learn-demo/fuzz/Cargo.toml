@@ -1,0 +1,45 @@
+[package]
+name = "oauth2-oidc-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+# 独立的空 workspace：避免 fuzz crate 被根 workspace 的 `cargo test` 编译。
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+axum = { version = "0.8.9", default-features = false }
+oauth2-oidc = { path = "../src/oauth" }
+
+# 本地已装 nightly 时运行：
+#   cargo +nightly install cargo-fuzz
+#   cargo +nightly fuzz run fuzz_query
+#   cargo +nightly fuzz run fuzz_jwt
+#   cargo +nightly fuzz run fuzz_cookie
+# 未装 nightly 时，stable 下的确定性兜底测试见
+# src/oauth/tests/fuzz_lite.rs（proptest 驱动任意字节流）。
+
+[[bin]]
+name = "fuzz_query"
+path = "fuzz_targets/fuzz_query.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_jwt"
+path = "fuzz_targets/fuzz_jwt.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_cookie"
+path = "fuzz_targets/fuzz_cookie.rs"
+test = false
+doc = false
+bench = false

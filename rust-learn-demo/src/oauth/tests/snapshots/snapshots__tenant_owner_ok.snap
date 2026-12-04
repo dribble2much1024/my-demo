@@ -1,0 +1,9 @@
+---
+source: src/oauth/tests/snapshots.rs
+expression: parse_body(&body)
+---
+{
+  "tenant": "acme",
+  "user_id": 42,
+  "viewer_local_user_id": 42
+}

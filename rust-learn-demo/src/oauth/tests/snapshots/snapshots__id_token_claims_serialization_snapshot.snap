@@ -1,0 +1,24 @@
+---
+source: src/oauth/tests/snapshots.rs
+expression: "serde_json::to_value(&claims).unwrap()"
+---
+{
+  "acr": "urn:demo:loa1",
+  "amr": [
+    "pwd"
+  ],
+  "aud": [
+    "client",
+    "admin-api"
+  ],
+  "azp": "client",
+  "email": "alice@acme.test",
+  "exp": 2000,
+  "iat": 1000,
+  "iss": "https://issuer.test",
+  "nonce": "nonce-value",
+  "roles": [
+    "admin"
+  ],
+  "sub": "alice"
+}

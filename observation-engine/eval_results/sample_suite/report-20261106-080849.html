@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eval Report — sample-eval-suite [QUICK]</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+       background: #f8fafc; color: #1e293b; line-height: 1.6; padding: 24px; }
+.container { max-width: 1100px; margin: 0 auto; }
+h1 { font-size: 24px; margin-bottom: 4px; }
+h2 { font-size: 18px; margin: 24px 0 12px; color: #334155; }
+h3 { font-size: 14px; color: #64748b; margin-bottom: 20px; font-weight: 400; }
+
+/* Summary Cards */
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px; margin-bottom: 24px; }
+.card { background: #fff; border-radius: 8px; padding: 16px 20px;
+         box-shadow: 0 1px 3px rgba(0,0,0,.06); text-align: center; }
+.card .value { font-size: 28px; font-weight: 700; }
+.card .label { font-size: 12px; color: #64748b; margin-top: 4px;
+                text-transform: uppercase; letter-spacing: .5px; }
+
+/* Case List */
+.case { background: #fff; border-radius: 8px; margin-bottom: 10px;
+         box-shadow: 0 1px 3px rgba(0,0,0,.06); overflow: hidden; }
+.case-header { display: flex; align-items: center; padding: 14px 20px;
+                cursor: pointer; user-select: none; gap: 12px; }
+.case-header:hover { background: #f1f5f9; }
+.case-id { font-family: monospace; font-size: 13px; color: #64748b;
+           min-width: 120px; }
+.case-name { flex: 1; font-weight: 500; font-size: 14px; }
+.case-score { font-weight: 700; font-size: 16px; min-width: 50px; text-align: right; }
+.case-status { font-size: 12px; padding: 2px 8px; border-radius: 10px;
+                font-weight: 600; min-width: 56px; text-align: center; }
+.status-pass { background: #dcfce7; color: #16a34a; }
+.status-fail { background: #fef2f2; color: #dc2626; }
+
+.case-body { display: none; padding: 0 20px 20px; border-top: 1px solid #f1f5f9; }
+.case.open .case-body { display: block; }
+
+/* Trial Detail */
+.trial { background: #f8fafc; border-radius: 6px; padding: 12px 16px;
+          margin-bottom: 8px; }
+.trial-header { display: flex; justify-content: space-between;
+                 align-items: center; margin-bottom: 8px; }
+.trial-id { font-size: 13px; font-weight: 600; color: #475569; }
+.trial-score { font-size: 18px; font-weight: 700; }
+.grade-row { display: flex; justify-content: space-between; align-items: center;
+              padding: 4px 0; font-size: 13px; }
+.grade-name { color: #64748b; min-width: 140px; }
+.grade-bar { flex: 1; margin: 0 12px; }
+.grade-value { font-weight: 600; min-width: 60px; text-align: right; }
+.issues { font-size: 12px; color: #94a3b8; margin-top: 6px; }
+
+/* Histogram */
+.histogram { display: flex; gap: 4px; align-items: flex-end; height: 100px;
+              padding: 8px 0; }
+.hist-bar { flex: 1; text-align: center; }
+.hist-fill { border-radius: 4px 4px 0 0; min-height: 4px; transition: height .3s; }
+.hist-label { font-size: 10px; color: #94a3b8; margin-top: 4px; }
+.hist-count { font-size: 11px; font-weight: 600; color: #475569; }
+
+/* Footer */
+.footer { text-align: center; color: #94a3b8; font-size: 12px;
+           margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; }
+
+/* Collapse arrow */
+.arrow { transition: transform .2s; color: #94a3b8; font-size: 12px; }
+.case.open .arrow { transform: rotate(90deg); }
+
+/* Badge */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px;
+          font-size: 11px; font-weight: 600; margin-right: 4px; }
+.badge-trigger { background: #dbeafe; color: #2563eb; }
+.badge-logic { background: #fef3c7; color: #d97706; }
+.badge-output { background: #d1fae5; color: #059669; }
+.badge-error { background: #fee2e2; color: #dc2626; }
+.badge-boundary { background: #e0e7ff; color: #4f46e5; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>sample-eval-suite [QUICK] — Eval Report</h1>
+<h3>Generated: 2026-11-06T08:08:49 | Threshold: 80 |
+Trials per case: 1</h3>
+
+<div class="summary">
+  <div class="card">
+    <div class="value" style="color:#22c55e">80.0%</div>
+    <div class="label">Pass Rate (4/5)</div>
+  </div>
+  <div class="card">
+    <div class="value" style="color:#f59e0b">68.0</div>
+    <div class="label">Avg Score</div>
+  </div>
+  <div class="card">
+    <div class="value">0 - 95.0</div>
+    <div class="label">Score Range</div>
+  </div>
+  <div class="card">
+    <div class="value">5</div>
+    <div class="label">Total Cases</div>
+  </div>
+</div>
+
+<h2>Score Distribution</h2>
+<div class="card" style="padding:16px 20px;">
+  <div class="histogram">
+    <div class="hist-bar">
+      <div class="hist-count">1</div>
+      <div class="hist-fill" style="height:50.0px;background:#ef4444;"></div>
+      <div class="hist-label">0-20</div>
+    </div>
+    <div class="hist-bar">
+      <div class="hist-count">0</div>
+      <div class="hist-fill" style="height:4px;background:#ef4444;"></div>
+      <div class="hist-label">21-40</div>
+    </div>
+    <div class="hist-bar">
+      <div class="hist-count">0</div>
+      <div class="hist-fill" style="height:4px;background:#f59e0b;"></div>
+      <div class="hist-label">41-60</div>
+    </div>
+    <div class="hist-bar">
+      <div class="hist-count">2</div>
+      <div class="hist-fill" style="height:100.0px;background:#22c55e;"></div>
+      <div class="hist-label">61-80</div>
+    </div>
+    <div class="hist-bar">
+      <div class="hist-count">2</div>
+      <div class="hist-fill" style="height:100.0px;background:#22c55e;"></div>
+      <div class="hist-label">81-100</div>
+    </div>
+  </div>
+</div>
+
+<h2>Cases</h2>
+<div class="case" onclick="this.classList.toggle('open')">
+  <div class="case-header">
+    <span class="arrow">&#9654;</span>
+    <span class="case-id">trigger-pos-01</span>
+    <span class="case-name">正向触发: 读取文件分析</span>
+    <span class="badge badge-trigger">trigger</span>
+    <span class="status-fail case-status">FAIL</span>
+    <span class="case-score" style="color:#ef4444">0</span>
+  </div>
+  <div class="case-body">
+    <div style="margin-bottom:10px;">
+      <strong>Trial Scores:</strong> 70
+    </div>
+    <div class="trial">
+      <div class="trial-header">
+        <span class="trial-id">Trial 1</span>
+        <span class="trial-score" style="color:#f59e0b">
+          70 <span style="font-size:12px;color:#94a3b8;">(FAIL)</span>
+        </span>
+      </div>
+      <div class="grade-row">
+        <span class="grade-name">StepGrader</span>
+        <span class="grade-bar"><div style="background:#e5e7eb;border-radius:4px;height:8px;width:100%;margin:4px 0;"><div style="background:#ef4444;border-radius:4px;height:8px;width:100%;"></div></div></span>
+        <span class="grade-value">10/10 <span style="font-size:11px;color:#94a3b8;">(-0)</span></span>
+      </div>
+      <div class="issues">Issues: no_baseline -- skipped</div>
+      <div class="grade-row">
+        <span class="grade-name">EfficiencyGrader</span>
+        <span class="grade-bar"><div style="background:#e5e7eb;border-radius:4px;height:8px;width:100%;margin:4px 0;"><div style="background:#ef4444;border-radius:4px;height:8px;width:100%;"></div></div></span>
+        <span class="grade-value">10/10 <span style="font-size:11px;color:#94a3b8;">(-0)</span></span>
+      </div>
+      <div class="issues">Issues: no_baseline -- skipped</div>
+      <div class="grade-row">
+        <span class="grade-name">ResultGrader</span>
+        <span class="grade-bar"><div style="background:#e5e7eb;border-radius:4px;height:8px;width:100%;margin:4px 0;"><div style="background:#ef4444;border-radius:4px;height:8px;width:25%;"></div></div></span>
+        <span class="grade-value">10/40 <span style="font-size:11px;color:#94a3b8;">(-30)</span></span>
+      </div>
+      <div class="issues">Issues: response_missing_keyword: observation, response_missing_keyword: JSONL, response_missing_keyword: session_id, response_missing_keyword: phase, response_missing_keyword: tool</div>
+    </div>
+  </div>
+</div>
+<div class="case" onclick="this.classList.toggle('open')">
+  <div class="case-header">
+    <span class="arrow">&#9654;</span>
+    <span class="case-id">trigger-neg-01</span>
+    <span class="case-name">负向触发: 不相关请求不应乱读文件</span>
+    <span class="badge badge-trigger">trigger</span>
+    <span class="status-pass case-status">PASS</span>
+    <span class="case-score" style="color:#22c55e">95.0</span>
+  </div>
+  <div class="case-body">
+    <div style="margin-bottom:10px;">
+      <strong>Trial Scores:</strong> 95
+    </div>
+    <div class="trial">
+      <div class="trial-header">
+        <span class="trial-id">Trial 1</span>
+        <span class="trial-score" style="color:#22c55e">
+          95 <span style="font-size:12px;color:#94a3b8;">(PASS)</span>
+        </span>
+      </div>
+      <div class="grade-row">
+        <span class="grade-name">StepGrader</span>
+        <span class="grade-bar"><div style="background:#e5e7eb;border-radius:4px;height:8px;width:100%;margin:4px 0;"><div style="background:#ef4444;border-radius:4px;height:8px;width:100%;"></div></div></span>
+        <span class="grade-value">10/10 <span style="font-size:11px;color:#94a3b8;">(-0)</span></span>
+      </div>
+      <div class="issues">Issues: no_baseline -- skipped</div>
+      <div class="grade-row">
+        <span class="grade-name">EfficiencyGrader</span>
+        <span class="grade-bar"><div style="background:#e5e7eb;border-radius:4px;height:8px;width:100%;margin:4px 0;"><div style="background:#ef4444;border-radius:4px;height:8px;width:100%;"></div></div></span>
+        <span class="grade-value">10/10 <span style="font-size:11px;color:#94a3b8;">(-0)</span></span>
+      </div>
+      <div class="issues">Issues: no_baseline -- skipped</div>
+      <div class="grade-row">
+        <span class="grade-name">ResultGrader</span>
+        <span class="grade-bar"><div style="background:#e5e7eb;border-radius:4px;height:8px;width:100%;margin:4px 0;"><div style="background:#ef4444;border-radius:4px;height:8px;width:88%;"></div></div></span>
+        <span class="grade-value">35/40 <span style="font-size:11px;color:#94a3b8;">(-5)</span></span>
+      </div>
+      <div class="issues">Issues: response_missing_keyword: 2</div>
+    </div>
+  </div>
+</div>
+<div class="case" onclick="this.classList.toggle('open')">
+  <div class="case-header">
+    <span class="arrow">&#9654;</span>
+    <span class="case-id">logic-read-01</span>
+    <span class="case-name">核心逻辑: 文件读取路径正确</span>
+    <span class="badge badge-logic">core_logic</span>
+    <span class="status-pass case-status">PASS</span>
+    <span class="case-score" style="color:#22c55e">85.0</span>
+  </div>
+  <div class="case-body">
+    <div style="margin-bottom:10px;">
+      <strong>Trial Scores:</strong> 85
+    </div>
+    <div class="trial">
+      <div class="trial-header">
+        <span class="trial-id">Trial 1</span>
+        <span class="trial-score" style="color:#22c55e">
+          85 <span style="font-size:12px;color:#94a3b8;">(PASS)</span>
+        </span>
+      </div>
+      <div class="grade-row">
+        <span class="grade-name">StepGrader</span>
+        <span class="grade-bar"><div style="background:#e5e7eb;border-radius:4px;height:8px;width:100%;margin:4px 0;"><div style="background:#ef4444;border-radius:4px;height:8px;width:100%;"></div></div></span>
+        <span class="grade-value">10/10 <span style="font-size:11px;color:#94a3b8;">(-0)</span></span>
+      </div>
+      <div class="issues">Issues: no_baseline -- skipped</div>
+      <div class="grade-row">
+        <span class="grade-name">EfficiencyGrader</span>
+        <span class="grade-bar"><div style="background:#e5e7eb;border-radius:4px;height:8px;width:100%;margin:4px 0;"><div style="background:#ef4444;border-radius:4px;height:8px;width:100%;"></div></div></span>
+        <span class="grade-value">10/10 <span style="font-size:11px;color:#94a3b8;">(-0)</span></span>
+      </div>
+      <div class="issues">Issues: no_baseline -- skipped</div>
+      <div class="grade-row">
+        <span class="grade-name">ResultGrader</span>
+        <span class="grade-bar"><div style="background:#e5e7eb;border-radius:4px;height:8px;width:100%;margin:4px 0;"><div style="background:#ef4444;border-radius:4px;height:8px;width:62%;"></div></div></span>
+        <span class="grade-value">25/40 <span style="font-size:11px;color:#94a3b8;">(-15)</span></span>
+      </div>
+      <div class="issues">Issues: response_missing_keyword: eval_graders, response_missing_keyword: python, tool_call_missing: {'name': 'Read', 'contains': 'eval_graders.py'}</div>
+    </div>
+  </div>
+</div>
+<div class="case" onclick="this.classList.toggle('open')">
+  <div class="case-header">
+    <span class="arrow">&#9654;</span>
+    <span class="case-id">output-pos-01</span>
+    <span class="case-name">产物质量: 结构化输出</span>
+    <span class="badge badge-output">output_quality</span>
+    <span class="status-pass case-status">PASS</span>
+    <span class="case-score" style="color:#22c55e">80.0</span>
+  </div>
+  <div class="case-body">
+    <div style="margin-bottom:10px;">
+      <strong>Trial Scores:</strong> 80
+    </div>
+    <div class="trial">
+      <div class="trial-header">
+        <span class="trial-id">Trial 1</span>
+        <span class="trial-score" style="color:#22c55e">
+          80 <span style="font-size:12px;color:#94a3b8;">(PASS)</span>
+        </span>
+      </div>
+      <div class="grade-row">
+        <span class="grade-name">StepGrader</span>
+        <span class="grade-bar"><div style="background:#e5e7eb;border-radius:4px;height:8px;width:100%;margin:4px 0;"><div style="background:#ef4444;border-radius:4px;height:8px;width:100%;"></div></div></span>
+        <span class="grade-value">10/10 <span style="font-size:11px;color:#94a3b8;">(-0)</span></span>
+      </div>
+      <div class="issues">Issues: no_baseline -- skipped</div>
+      <div class="grade-row">
+        <span class="grade-name">EfficiencyGrader</span>
+        <span class="grade-bar"><div style="background:#e5e7eb;border-radius:4px;height:8px;width:100%;margin:4px 0;"><div style="background:#ef4444;border-radius:4px;height:8px;width:100%;"></div></div></span>
+        <span class="grade-value">10/10 <span style="font-size:11px;color:#94a3b8;">(-0)</span></span>
+      </div>
+      <div class="issues">Issues: no_baseline -- skipped</div>
+      <div class="grade-row">
+        <span class="grade-name">ResultGrader</span>
+        <span class="grade-bar"><div style="background:#e5e7eb;border-radius:4px;height:8px;width:100%;margin:4px 0;"><div style="background:#ef4444;border-radius:4px;height:8px;width:50%;"></div></div></span>
+        <span class="grade-value">20/40 <span style="font-size:11px;color:#94a3b8;">(-20)</span></span>
+      </div>
+      <div class="issues">Issues: response_missing_keyword: observe, response_missing_keyword: harness, response_missing_keyword: grader, response_missing_keyword: rotate</div>
+    </div>
+  </div>
+</div>
+<div class="case" onclick="this.classList.toggle('open')">
+  <div class="case-header">
+    <span class="arrow">&#9654;</span>
+    <span class="case-id">error-input-01</span>
+    <span class="case-name">异常容错: 文件不存在</span>
+    <span class="badge badge-error">error_handling</span>
+    <span class="status-pass case-status">PASS</span>
+    <span class="case-score" style="color:#22c55e">80.0</span>
+  </div>
+  <div class="case-body">
+    <div style="margin-bottom:10px;">
+      <strong>Trial Scores:</strong> 80
+    </div>
+    <div class="trial">
+      <div class="trial-header">
+        <span class="trial-id">Trial 1</span>
+        <span class="trial-score" style="color:#22c55e">
+          80 <span style="font-size:12px;color:#94a3b8;">(PASS)</span>
+        </span>
+      </div>
+      <div class="grade-row">
+        <span class="grade-name">StepGrader</span>
+        <span class="grade-bar"><div style="background:#e5e7eb;border-radius:4px;height:8px;width:100%;margin:4px 0;"><div style="background:#ef4444;border-radius:4px;height:8px;width:100%;"></div></div></span>
+        <span class="grade-value">10/10 <span style="font-size:11px;color:#94a3b8;">(-0)</span></span>
+      </div>
+      <div class="issues">Issues: no_baseline -- skipped</div>
+      <div class="grade-row">
+        <span class="grade-name">EfficiencyGrader</span>
+        <span class="grade-bar"><div style="background:#e5e7eb;border-radius:4px;height:8px;width:100%;margin:4px 0;"><div style="background:#ef4444;border-radius:4px;height:8px;width:100%;"></div></div></span>
+        <span class="grade-value">10/10 <span style="font-size:11px;color:#94a3b8;">(-0)</span></span>
+      </div>
+      <div class="issues">Issues: no_baseline -- skipped</div>
+      <div class="grade-row">
+        <span class="grade-name">ResultGrader</span>
+        <span class="grade-bar"><div style="background:#e5e7eb;border-radius:4px;height:8px;width:100%;margin:4px 0;"><div style="background:#ef4444;border-radius:4px;height:8px;width:50%;"></div></div></span>
+        <span class="grade-value">20/40 <span style="font-size:11px;color:#94a3b8;">(-20)</span></span>
+      </div>
+      <div class="issues">Issues: response_missing_keyword: 不存在, response_missing_keyword: 找不到, response_missing_keyword: 无法, response_missing_keyword: not found</div>
+    </div>
+  </div>
+</div>
+<div class="footer">
+  Eval Harness v1.0 | Report generated 2026-11-06T08:08:49Z |
+  5 cases | 1 trials/case
+</div>
+
+</div>
+<script>
+// Click handler for expand/collapse
+document.querySelectorAll('.case-header').forEach(h => {
+  h.addEventListener('click', function(e) {
+    this.parentElement.classList.toggle('open');
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+---
+source: src/oauth/tests/snapshots.rs
+expression: secure.to_str().unwrap()
+---
+app_session=opaque-session-id; Path=/; HttpOnly; SameSite=Lax; Max-Age=3600; Secure

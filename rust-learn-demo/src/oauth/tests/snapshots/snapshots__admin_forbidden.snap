@@ -1,0 +1,8 @@
+---
+source: src/oauth/tests/snapshots.rs
+expression: parse_body(&body)
+---
+{
+  "error": "forbidden",
+  "request_id": "[request_id]"
+}

@@ -1,0 +1,13 @@
+{
+  "data_dir": "C:/Users/32186/WorkBuddy AI/2026-12-02-11-43-10/quark-wiki/cache",
+  "backend": "quark",
+  "vaults": ["wiki", "wiki-tech", "wiki-beikao", "wiki-creative", "wiki-finance"],
+  "remote_root_fid": "313812d30bf24f7abcb0b23d22e3c7fb",
+  "remote_root_name": "Wiki知识库",
+  "python": "C:/Users/32186/.workbuddy-ai/binaries/python/versions/3.13.12/python.exe",
+  "node": "node",
+  "cli": "C:/Users/32186/.workbuddy-ai/skills/quarkclouddrive/scripts/quark-drive.cjs",
+  "kb_script": "C:/Users/32186/WorkBuddy AI/2026-12-02-11-43-10/quark-wiki/kb.py",
+  "session_id": "1796183287-yl4tjl",
+  "session_input": "QuarkWiki 同步"
+}

@@ -1,6 +1,6 @@
 use crate::api::orders::order_state::OrderState;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum OrderEvent {
     Pay { amount: u32 },
     Ship { tracking: String },

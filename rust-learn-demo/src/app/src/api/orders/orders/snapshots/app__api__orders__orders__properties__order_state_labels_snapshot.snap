@@ -1,0 +1,43 @@
+---
+source: src/app/src/api/orders/orders/properties.rs
+expression: observed
+---
+[
+  {
+    "label": "待付款",
+    "state": "Pending"
+  },
+  {
+    "label": "已付款(123.45)",
+    "state": {
+      "Paid": {
+        "amount": 12345
+      }
+    }
+  },
+  {
+    "label": "已发货(SF1001234)",
+    "state": {
+      "Shipped": {
+        "amount": 12345,
+        "tracking": "SF1001234"
+      }
+    }
+  },
+  {
+    "label": "已完成(SF1001234)",
+    "state": {
+      "Done": {
+        "tracking": "SF1001234"
+      }
+    }
+  },
+  {
+    "label": "已取消(用户点错了)",
+    "state": {
+      "Cancelled": {
+        "reason": "用户点错了"
+      }
+    }
+  }
+]

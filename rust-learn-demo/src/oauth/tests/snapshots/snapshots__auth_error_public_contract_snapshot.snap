@@ -1,0 +1,42 @@
+---
+source: src/oauth/tests/snapshots.rs
+expression: "Value::Object(observed)"
+---
+{
+  "callback_error": {
+    "public_message": "login failed",
+    "status": 400
+  },
+  "expired_session": {
+    "public_message": "authentication required",
+    "status": 401
+  },
+  "forbidden": {
+    "public_message": "forbidden",
+    "status": 403
+  },
+  "invalid_code": {
+    "public_message": "login failed",
+    "status": 400
+  },
+  "invalid_id_token": {
+    "public_message": "login failed",
+    "status": 400
+  },
+  "invalid_state": {
+    "public_message": "login failed",
+    "status": 400
+  },
+  "missing_session": {
+    "public_message": "authentication required",
+    "status": 401
+  },
+  "pkce_mismatch": {
+    "public_message": "login failed",
+    "status": 400
+  },
+  "provider": {
+    "public_message": "login failed",
+    "status": 502
+  }
+}

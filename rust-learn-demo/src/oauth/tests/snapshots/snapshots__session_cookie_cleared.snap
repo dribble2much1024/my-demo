@@ -1,0 +1,5 @@
+---
+source: src/oauth/tests/snapshots.rs
+expression: cleared.to_str().unwrap()
+---
+app_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0

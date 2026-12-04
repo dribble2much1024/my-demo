@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(echo \"exit:$?\")",
+      "Bash(taplo --version)",
+      "Bash(node *)",
+      "Read(//c/Users/32186/AppData/Local/Microsoft/WinGet/Packages/tamasfe.taplo_Microsoft.Winget.Source_8wekyb3d8bbwe/**)",
+      "Read(//c/Users/32186/AppData/Local/Microsoft/WinGet/Packages/**)",
+      "Bash(C:/Users/32186/AppData/Local/Microsoft/WinGet/Packages/tamasfe.taplo_Microsoft.Winget.Source_8wekyb3d8bbwe/taplo.exe --version)",
+      "Bash(C:/Users/32186/AppData/Local/Microsoft/WinGet/Packages/tamasfe.taplo_Microsoft.Winget.Source_8wekyb3d8bbwe/taplo.exe lsp *)",
+      "Bash(powershell -NoProfile -Command \"\\(Get-Item 'C:\\\\Users\\\\32186\\\\AppData\\\\Local\\\\Microsoft\\\\WinGet\\\\Packages\\\\tamasfe.taplo_Microsoft.Winget.Source_8wekyb3d8bbwe\\\\taplo.exe'\\).VersionInfo | Format-List FileVersion,ProductVersion,FileDescription\")",
+      "Bash(cargo check *)",
+      "Bash(cargo metadata *)",
+      "Bash(git *)",
+      "Bash(curl -sL 'https://mp.weixin.qq.com/s/mm9pWt5tmo-XBsDJT640Lg' -A 'Mozilla/5.0 \\(Windows NT 10.0; Win64; x64\\) AppleWebKit/537.36 \\(KHTML, like Gecko\\) Chrome/120.0.0.0 Safari/537.36' -o /tmp/art.html)",
+      "Read(//tmp/**)",
+      "Bash(cargo test *)",
+      "Bash(cargo fmt *)",
+      "Bash(cargo clippy *)",
+      "Bash(curl -s -X DELETE http://127.0.0.1:3000/users/4 -w 'delete test user [%{http_code}]\\\\n')",
+      "Bash(curl -s http://127.0.0.1:3000/users)"
+    ]
+  }
+}

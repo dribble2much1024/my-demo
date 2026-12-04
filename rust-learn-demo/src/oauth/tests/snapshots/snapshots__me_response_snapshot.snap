@@ -1,0 +1,20 @@
+---
+source: src/oauth/tests/snapshots.rs
+expression: parse_body(&body)
+---
+{
+  "absolute_expiry": "[absolute_expiry]",
+  "email": "alice@acme.test",
+  "has_provider_access_token": true,
+  "last_seen_at": "[last_seen_at]",
+  "local_user_id": 42,
+  "memberships": [
+    "acme"
+  ],
+  "name": "alice",
+  "permissions": [
+    "admin:read",
+    "profile:read"
+  ],
+  "sub": "alice"
+}
