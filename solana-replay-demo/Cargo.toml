@@ -1,0 +1,9 @@
+[package]
+name = "solana-replay-demo"
+version = "0.1.0"
+edition = "2021"
+description = "用 Rust 复刻 Solana 的防重放机制：blockhash 有效期窗口、签名去重、durable nonce"
+
+[dependencies]
+ed25519-dalek = "3.0.0"
+sha2 = "0.10"
