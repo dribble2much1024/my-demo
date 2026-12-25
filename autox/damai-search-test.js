@@ -1,5 +1,5 @@
 /**
- * 大麦搜索测试 v4（修复 press 异常）（AutoX.js）
+ * 大麦搜索测试 v5（界面转储+失败截图）（AutoX.js）
  * 只做：打开大麦 -> 点顶部搜索框 -> 输入「薛之谦昆明」-> 点搜索 -> 停在结果页。
  * 不点演出、不选场次/票档、不提交订单、不涉及支付。
  * 修复：只点屏幕顶部区域的搜索入口，避免误触首页活动横幅；
@@ -53,6 +53,70 @@ function uploadLog() {
     }
 }
 
+
+
+var DUMP_LINES = [];
+var CAPTURE_OK = false;
+function dumpTree(tag) {
+    try {
+        DUMP_LINES.push("==== " + tag + " 包名=" + currentPackage() + " ====");
+        var nodes = classNameMatches(/.*/).find();
+        var count = 0;
+        for (var i = 0; i < nodes.length && count < 150; i++) {
+            var n = nodes[i];
+            var t = n.text() || "";
+            var d = n.desc() || "";
+            if (!t && !d && !n.clickable()) continue;
+            var b = n.bounds();
+            DUMP_LINES.push("[" + b.left + "," + b.top + "][" + b.right + "," + b.bottom + "] " +
+                (n.className() || "") + " clickable=" + n.clickable() +
+                " text=" + maskText(t) + " desc=" + maskText(d));
+            count++;
+        }
+        DUMP_LINES.push("---- 共 " + count + " 个控件 ----");
+        slog("已转储界面结构：" + tag + "，" + count + " 个控件");
+    } catch (e) { slog("界面转储失败：" + e); }
+}
+function isSensitivePage() {
+    var words = ["支付", "付款", "身份证", "实名", "订单确认", "收银台", "银行卡"];
+    for (var i = 0; i < words.length; i++) if (textContains(words[i]).exists()) return true;
+    return false;
+}
+function githubPut(path, b64, token, message) {
+    var api = "https://api.github.com/repos/dribble2much1024/my-demo/contents/" + path;
+    var headers = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "AutoX-Muse" };
+    var sha = null;
+    var getRes = http.get(api + "?ref=master", { headers: headers });
+    if (getRes && getRes.statusCode === 200) { try { sha = JSON.parse(getRes.body.string()).sha; } catch (e) {} }
+    var payload = { message: message, content: b64, branch: "master" };
+    if (sha) payload.sha = sha;
+    var res = http.request(api, { method: "PUT", headers: headers, body: JSON.stringify(payload), contentType: "application/json" });
+    return res ? res.statusCode : 0;
+}
+function getToken() {
+    if (files.exists(TOKEN_FILE)) return files.read(TOKEN_FILE).trim();
+    return "";
+}
+function uploadDumpAndShot(failed) {
+    try {
+        var token = getToken();
+        if (!token) return;
+        if (DUMP_LINES.length) {
+            var dumpB64 = android.util.Base64.encodeToString(new java.lang.String(DUMP_LINES.join("\n")).getBytes("UTF-8"), android.util.Base64.NO_WRAP);
+            slog("界面转储回传状态码：" + githubPut("autox/logs/latest-dump.txt", dumpB64, token, "log: AutoX 界面结构转储"));
+        }
+        if (failed && CAPTURE_OK && currentPackage() === PKG && !isSensitivePage()) {
+            var shotPath = "/sdcard/脚本/muse-fail.png";
+            captureScreen(shotPath);
+            sleep(500);
+            var bytes = files.readBytes(shotPath);
+            var shotB64 = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP);
+            slog("失败截图回传状态码：" + githubPut("autox/logs/latest.png", shotB64, token, "log: AutoX 失败截图（仅大麦页面）"));
+        } else if (failed) {
+            slog("未截图：截图权限=" + CAPTURE_OK + " 包名=" + currentPackage());
+        }
+    } catch (e) { log("转储/截图回传异常：" + e); }
+}
 
 function topLimit() { return device.height * 0.16; }
 
@@ -147,12 +211,12 @@ function openSearch() {
 
 function main() {
     auto.waitFor();
-    toast("大麦搜索测试 v4（修复 press 异常） 启动");
+    toast("大麦搜索测试 v5（界面转储+失败截图） 启动");
     if (!launch(PKG)) {
         slog("打开大麦失败"); toast("打开大麦失败"); uploadLog(); return;
     }
     sleep(3500);
-    pageSnapshot("打开大麦后");
+    pageSnapshot("打开大麦后"); dumpTree("打开大麦后");
     var input = openSearch();
     if (!input) {
         toast("没找到搜索框，看日志");
@@ -163,7 +227,7 @@ function main() {
     sleep(600);
     input.setText(KEYWORD);
     sleep(800);
-    pageSnapshot("输入关键词后");
+    pageSnapshot("输入关键词后"); dumpTree("输入关键词后");
     if (currentPackage() !== PKG) {
         slog("输入后不在大麦内，重新打开大麦重试");
         launch(PKG);
@@ -201,5 +265,6 @@ function main() {
     }
 }
 try { main(); } catch (e) { slog("脚本异常：" + e); pageSnapshot("异常时"); }
-pageSnapshot("结束时");
+pageSnapshot("结束时"); dumpTree("结束时");
+uploadDumpAndShot(!textContains("薛之谦").exists());
 uploadLog();
