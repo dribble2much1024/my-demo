@@ -1,188 +1,137 @@
 /**
- * 大麦搜索测试脚本（AutoX.js）
- *
- * 作用：打开大麦 -> 点搜索框 -> 输入「薛之谦昆明」-> 点搜索 -> 停在搜索结果页
- * 边界：只做搜索测试，不点演出、不选场次/票档、不提交订单、不涉及支付。
- *
- * 使用前：
- * 1. 安装 AutoX.js，并开启它的无障碍服务；
- * 2. 给 AutoX.js 开启悬浮窗、后台弹出界面权限，并做后台保活设置；
- * 3. 运行本脚本后不要锁屏，观察大麦是否跳到搜索结果页。
+ * 大麦搜索测试 v2（AutoX.js）
+ * 只做：打开大麦 -> 点顶部搜索框 -> 输入「薛之谦昆明」-> 点搜索 -> 停在结果页。
+ * 不点演出、不选场次/票档、不提交订单、不涉及支付。
+ * 修复：只点屏幕顶部区域的搜索入口，避免误触首页活动横幅；
+ * 误入活动页自动返回重试。
  */
-
 var KEYWORD = "薛之谦昆明";
-var DAMAI_PACKAGE = "cn.damai";
-var TIMEOUT_MS = 15000;
+var PKG = "cn.damai";
 
-function logMsg(msg) {
-    log(msg);
-    toast(msg);
-}
+function topLimit() { return device.height * 0.16; }
 
-function sleepMs(ms) {
-    sleep(ms);
-}
-
-function waitUntil(desc, timeoutMs, fn) {
-    var start = new Date().getTime();
-    while (new Date().getTime() - start < timeoutMs) {
-        var result = fn();
-        if (result) return result;
-        sleepMs(300);
+function visibleTexts() {
+    var out = [];
+    var nodes = classNameMatches(/TextView|EditText/).find();
+    for (var i = 0; i < nodes.length && out.length < 40; i++) {
+        var t = nodes[i].text();
+        if (t) out.push(t);
     }
-    log("等待超时：" + desc);
-    return null;
+    return out;
 }
 
-function clickNode(node) {
-    if (!node) return false;
-    if (node.click()) return true;
-
-    var parent = node.parent();
-    var depth = 0;
-    while (parent && depth < 4) {
-        if (parent.click()) return true;
-        parent = parent.parent();
-        depth++;
-    }
-
-    var b = node.bounds();
-    if (b) {
-        return click(b.centerX(), b.centerY());
-    }
-    return false;
+function onActivityPage() {
+    return textContains("年度封神").exists() || textContains("封神现场").exists();
 }
 
-function findFirst(selectors) {
-    for (var i = 0; i < selectors.length; i++) {
-        var node = selectors[i].findOnce();
-        if (node) return node;
-    }
-    return null;
-}
-
-function dismissCommonPopups() {
-    var texts = ["跳过", "我知道了", "知道了", "关闭"];
-    for (var i = 0; i < texts.length; i++) {
-        var node = text(texts[i]).findOnce();
-        if (node) {
-            log("尝试关闭弹窗：" + texts[i]);
-            clickNode(node);
-            sleepMs(800);
+function dismissPopups() {
+    var labels = ["跳过", "我知道了", "关闭", "以后再说", "取消"];
+    for (var i = 0; i < labels.length; i++) {
+        var n = text(labels[i]).findOne(600);
+        if (n && n.bounds().centerY() > device.height * 0.3) {
+            log("关闭弹窗：" + labels[i]);
+            n.click();
+            sleep(800);
             return;
         }
     }
 }
 
-function dumpVisibleTexts() {
-    log("---- 当前界面可见文字（调试用）----");
-    var nodes = selector().find();
-    var count = 0;
-    for (var i = 0; i < nodes.length && count < 80; i++) {
-        var t = nodes[i].text();
-        var d = nodes[i].desc();
-        if (t || d) {
-            log("text=" + t + " | desc=" + d + " | class=" + nodes[i].className());
-            count++;
-        }
+function findSearchEntry() {
+    var limit = topLimit();
+    // 1) 顶部区域内文字含「搜索」的控件
+    var candidates = textContains("搜索").find();
+    for (var i = 0; i < candidates.length; i++) {
+        var b = candidates[i].bounds();
+        if (b.top < limit && b.width() > 80) return candidates[i];
     }
-    log("---- 调试信息结束 ----");
+    // 2) 顶部区域内 desc 含「搜索」的控件
+    candidates = descContains("搜索").find();
+    for (var j = 0; j < candidates.length; j++) {
+        var b2 = candidates[j].bounds();
+        if (b2.top < limit) return candidates[j];
+    }
+    // 3) 顶部区域内的输入框
+    candidates = className("android.widget.EditText").find();
+    for (var k = 0; k < candidates.length; k++) {
+        if (candidates[k].bounds().top < limit) return candidates[k];
+    }
+    return null;
+}
+
+function clickNode(n) {
+    var b = n.bounds();
+    if (n.clickable() && n.click()) return true;
+    return click(b.centerX(), b.centerY());
+}
+
+function openSearch() {
+    for (var attempt = 1; attempt <= 3; attempt++) {
+        log("第 " + attempt + " 次尝试打开搜索");
+        if (onActivityPage()) {
+            log("检测到活动页，返回首页");
+            back();
+            sleep(1500);
+        }
+        dismissPopups();
+        var entry = findSearchEntry();
+        if (entry) {
+            log("按控件点击搜索入口：" + (entry.text() || entry.desc() || entry.className()));
+            clickNode(entry);
+        } else {
+            // 坐标兜底：只点顶部搜索栏区域，绝不点横幅区
+            var x = Math.floor(device.width * 0.5);
+            var y = Math.floor(device.height * 0.075);
+            log("控件未找到，坐标兜底点击顶部搜索栏 " + x + "," + y);
+            click(x, y);
+        }
+        sleep(1800);
+        if (onActivityPage()) {
+            log("误入活动页，返回重试");
+            back();
+            sleep(1500);
+            continue;
+        }
+        var input = className("android.widget.EditText").findOne(2500);
+        if (input) return input;
+        log("未出现输入框，重试");
+    }
+    return null;
 }
 
 function main() {
     auto.waitFor();
-    logMsg("开始大麦搜索测试");
-
-    if (!app.launchPackage(DAMAI_PACKAGE)) {
-        logMsg("启动大麦失败，请确认已安装大麦");
+    toast("大麦搜索测试 v2 启动");
+    if (!launch(PKG)) {
+        toast("打开大麦失败");
         return;
     }
-
-    var inDamai = waitUntil("大麦进入前台", TIMEOUT_MS, function () {
-        return currentPackage() === DAMAI_PACKAGE;
-    });
-    if (!inDamai) {
-        logMsg("大麦未进入前台，请检查后台弹出界面权限");
+    sleep(3500);
+    var input = openSearch();
+    if (!input) {
+        toast("没找到搜索框，看日志");
+        log("当前界面文字：" + visibleTexts().join(" | "));
+        dialogs.alert("搜索测试失败", "没找到大麦顶部搜索框。\n当前界面文字已写入 AutoX 日志，请截图发给 Muse。");
         return;
     }
-
-    sleepMs(2500);
-    dismissCommonPopups();
-
-    // 第一步：找搜索入口。优先控件，找不到再用顶部区域坐标兜底。
-    var searchEntry = waitUntil("搜索入口", 8000, function () {
-        return findFirst([
-            descContains("搜索"),
-            textContains("搜索演出"),
-            textContains("搜索"),
-            className("android.widget.EditText")
-        ]);
-    });
-
-    if (searchEntry) {
-        log("找到搜索入口，准备点击");
-        clickNode(searchEntry);
+    input.click();
+    sleep(600);
+    input.setText(KEYWORD);
+    sleep(800);
+    var btn = text("搜索").findOne(2000);
+    if (btn && btn.bounds().top < device.height * 0.25) {
+        btn.click();
     } else {
-        log("没找到搜索控件，尝试点击顶部搜索栏区域");
-        click(device.width * 0.5, device.height * 0.07);
+        // 键盘回车兜底
+        press(66);
     }
-    sleepMs(1500);
-
-    // 第二步：找输入框并输入关键词。
-    var inputBox = waitUntil("搜索输入框", 8000, function () {
-        return className("android.widget.EditText").findOnce();
-    });
-
-    if (!inputBox) {
-        logMsg("没找到搜索输入框，脚本停止");
-        dumpVisibleTexts();
-        return;
-    }
-
-    clickNode(inputBox);
-    sleepMs(600);
-
-    var typed = false;
-    try {
-        typed = inputBox.setText(KEYWORD);
-    } catch (e) {
-        log("控件 setText 失败，改用全局 setText：" + e);
-    }
-    if (!typed) {
-        typed = setText(KEYWORD);
-    }
-    if (!typed) {
-        logMsg("输入关键词失败，脚本停止");
-        dumpVisibleTexts();
-        return;
-    }
-    log("已输入：" + KEYWORD);
-    sleepMs(1000);
-
-    // 第三步：点「搜索」按钮；找不到时尝试点输入框右侧区域。
-    var searchBtn = findFirst([
-        text("搜索"),
-        desc("搜索"),
-        textContains("搜索")
-    ]);
-    if (searchBtn) {
-        clickNode(searchBtn);
+    sleep(3000);
+    if (textContains("薛之谦").exists()) {
+        toast("搜索成功，已停在结果页");
+        log("搜索成功，停在结果页。可见文字：" + visibleTexts().join(" | "));
     } else {
-        log("没找到搜索按钮，尝试点击顶部右侧区域");
-        click(device.width * 0.92, device.height * 0.07);
-    }
-
-    // 第四步：等待结果页出现「薛之谦」，出现即停，不再点任何演出。
-    var result = waitUntil("搜索结果", TIMEOUT_MS, function () {
-        return textContains("薛之谦").findOnce();
-    });
-
-    if (result) {
-        logMsg("搜索测试成功，已停在结果页");
-    } else {
-        logMsg("未确认到搜索结果，请看当前页面");
-        dumpVisibleTexts();
+        toast("已执行搜索，请确认结果页");
+        log("未确认到薛之谦字样。可见文字：" + visibleTexts().join(" | "));
     }
 }
-
 main();
