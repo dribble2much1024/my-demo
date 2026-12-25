@@ -1,5 +1,5 @@
 /**
- * 大麦搜索测试 v2（AutoX.js）
+ * 大麦搜索测试 v3（带日志回传）（AutoX.js）
  * 只做：打开大麦 -> 点顶部搜索框 -> 输入「薛之谦昆明」-> 点搜索 -> 停在结果页。
  * 不点演出、不选场次/票档、不提交订单、不涉及支付。
  * 修复：只点屏幕顶部区域的搜索入口，避免误触首页活动横幅；
@@ -7,6 +7,52 @@
  */
 var KEYWORD = "薛之谦昆明";
 var PKG = "cn.damai";
+var LOG_LINES = [];
+var TOKEN_FILE = "/sdcard/脚本/.muse-github-token";
+function slog(msg) {
+    var line = new Date().toLocaleTimeString() + " " + msg;
+    LOG_LINES.push(line);
+    log(line);
+}
+function maskText(t) {
+    return String(t).replace(/\d{7,}/g, "[数字已隐藏]").substring(0, 60);
+}
+function pageSnapshot(tag) {
+    try {
+        slog(tag + " 包名=" + currentPackage() + " 界面文字=" + visibleTexts().map(maskText).join(" | "));
+    } catch (e) { slog(tag + " 快照失败：" + e); }
+}
+var UPLOADED = false;
+function uploadLog() {
+    if (UPLOADED) return; UPLOADED = true;
+    try {
+        var token = "";
+        if (files.exists(TOKEN_FILE)) token = files.read(TOKEN_FILE).trim();
+        if (!token) {
+            token = dialogs.rawInput("日志回传设置（只做一次）", "粘贴你的 GitHub 细粒度令牌（仅 my-demo 仓库 Contents 读写）。留空则跳过回传。", "");
+            if (token) { files.write(TOKEN_FILE, token.trim()); }
+        }
+        if (!token) { slog("未设置令牌，日志只保存在手机本地"); return; }
+        var api = "https://api.github.com/repos/dribble2much1024/my-demo/contents/autox/logs/latest.log";
+        var headers = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "User-Agent": "AutoX-Muse" };
+        var sha = null;
+        var getRes = http.get(api + "?ref=master", { headers: headers });
+        if (getRes && getRes.statusCode === 200) {
+            try { sha = JSON.parse(getRes.body.string()).sha; } catch (e) {}
+        }
+        var content = LOG_LINES.join("\n");
+        var b64 = android.util.Base64.encodeToString(new java.lang.String(content).getBytes("UTF-8"), android.util.Base64.NO_WRAP);
+        var payload = { message: "log: AutoX 大麦搜索运行日志", content: b64, branch: "master" };
+        if (sha) payload.sha = sha;
+        var putRes = http.request(api, { method: "PUT", headers: headers, body: JSON.stringify(payload), contentType: "application/json" });
+        log("日志回传状态码：" + (putRes ? putRes.statusCode : "无响应"));
+        toast(putRes && (putRes.statusCode === 200 || putRes.statusCode === 201) ? "日志已回传给 Muse" : "日志回传失败，状态码 " + (putRes ? putRes.statusCode : "?"));
+    } catch (e) {
+        log("日志回传异常：" + e);
+        toast("日志回传异常");
+    }
+}
+
 
 function topLimit() { return device.height * 0.16; }
 
@@ -29,7 +75,7 @@ function dismissPopups() {
     for (var i = 0; i < labels.length; i++) {
         var n = text(labels[i]).findOne(600);
         if (n && n.bounds().centerY() > device.height * 0.3) {
-            log("关闭弹窗：" + labels[i]);
+            slog("关闭弹窗：" + labels[i]);
             n.click();
             sleep(800);
             return;
@@ -67,52 +113,51 @@ function clickNode(n) {
 
 function openSearch() {
     for (var attempt = 1; attempt <= 3; attempt++) {
-        log("第 " + attempt + " 次尝试打开搜索");
+        slog("第 " + attempt + " 次尝试打开搜索");
         if (onActivityPage()) {
-            log("检测到活动页，返回首页");
+            slog("检测到活动页，返回首页");
             back();
             sleep(1500);
         }
         dismissPopups();
         var entry = findSearchEntry();
         if (entry) {
-            log("按控件点击搜索入口：" + (entry.text() || entry.desc() || entry.className()));
+            slog("按控件点击搜索入口：" + (entry.text() || entry.desc() || entry.className()));
             clickNode(entry);
         } else {
             // 坐标兜底：只点顶部搜索栏区域，绝不点横幅区
             var x = Math.floor(device.width * 0.5);
             var y = Math.floor(device.height * 0.075);
-            log("控件未找到，坐标兜底点击顶部搜索栏 " + x + "," + y);
+            slog("控件未找到，坐标兜底点击顶部搜索栏 " + x + "," + y);
             click(x, y);
         }
         sleep(1800);
         if (onActivityPage()) {
-            log("误入活动页，返回重试");
+            slog("误入活动页，返回重试");
             back();
             sleep(1500);
             continue;
         }
         var input = className("android.widget.EditText").findOne(2500);
         if (input) return input;
-        log("未出现输入框，重试");
+        slog("未出现输入框，重试");
     }
     return null;
 }
 
 function main() {
     auto.waitFor();
-    toast("大麦搜索测试 v2 启动");
+    toast("大麦搜索测试 v3（带日志回传） 启动");
     if (!launch(PKG)) {
-        toast("打开大麦失败");
-        return;
+        slog("打开大麦失败"); toast("打开大麦失败"); uploadLog(); return;
     }
     sleep(3500);
+    pageSnapshot("打开大麦后");
     var input = openSearch();
     if (!input) {
         toast("没找到搜索框，看日志");
-        log("当前界面文字：" + visibleTexts().join(" | "));
-        dialogs.alert("搜索测试失败", "没找到大麦顶部搜索框。\n当前界面文字已写入 AutoX 日志，请截图发给 Muse。");
-        return;
+        slog("当前界面文字：" + visibleTexts().join(" | "));
+        pageSnapshot("失败时"); uploadLog(); return;
     }
     input.click();
     sleep(600);
@@ -128,10 +173,12 @@ function main() {
     sleep(3000);
     if (textContains("薛之谦").exists()) {
         toast("搜索成功，已停在结果页");
-        log("搜索成功，停在结果页。可见文字：" + visibleTexts().join(" | "));
+        slog("搜索成功，停在结果页。可见文字：" + visibleTexts().join(" | "));
     } else {
         toast("已执行搜索，请确认结果页");
-        log("未确认到薛之谦字样。可见文字：" + visibleTexts().join(" | "));
+        slog("未确认到薛之谦字样。可见文字：" + visibleTexts().join(" | "));
     }
 }
-main();
+try { main(); } catch (e) { slog("脚本异常：" + e); pageSnapshot("异常时"); }
+pageSnapshot("结束时");
+uploadLog();
