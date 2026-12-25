@@ -1,8 +1,9 @@
 /**
- * Muse 脚本同步引导器 v2（AutoX.js）
+ * Muse 脚本同步引导器 v3（AutoX.js）
  * 多镜像下载，任一可用即可同步。
  */
 var BASES = [
+    "https://gh-proxy.com/https://raw.githubusercontent.com/dribble2much1024/my-demo/master/autox/",
     "https://gcore.jsdelivr.net/gh/dribble2much1024/my-demo@master/autox/",
     "https://fastly.jsdelivr.net/gh/dribble2much1024/my-demo@master/autox/",
     "https://cdn.jsdelivr.net/gh/dribble2much1024/my-demo@master/autox/",
