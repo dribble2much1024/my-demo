@@ -1,0 +1,10 @@
+5:49:01 下午 GMT+08:00 打开大麦后 包名=cn.damai 界面文字=
+5:49:01 下午 GMT+08:00 第 1 次尝试打开搜索
+5:49:07 下午 GMT+08:00 控件未找到，坐标兜底点击顶部搜索栏 618,199
+5:49:10 下午 GMT+08:00 误入活动页，返回重试
+5:49:12 下午 GMT+08:00 第 2 次尝试打开搜索
+5:49:12 下午 GMT+08:00 检测到活动页，返回首页
+5:49:18 下午 GMT+08:00 按控件点击搜索入口：搜索
+5:49:24 下午 GMT+08:00 脚本异常：InternalError: Can't find method com.stardust.autojs.core.accessibility.SimpleActionAutomator.press(number,org.mozilla.javascript.Undefined,org.mozilla.javascript.Undefined). (/android_asset/modules/__automator__.js#46)
+5:49:24 下午 GMT+08:00 异常时 包名=com.hihonor.android.launcher 界面文字=
+5:49:24 下午 GMT+08:00 结束时 包名=com.hihonor.android.launcher 界面文字=
