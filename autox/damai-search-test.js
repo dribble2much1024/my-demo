@@ -1,5 +1,5 @@
 /**
- * 大麦搜索测试 v3（带日志回传）（AutoX.js）
+ * 大麦搜索测试 v4（修复 press 异常）（AutoX.js）
  * 只做：打开大麦 -> 点顶部搜索框 -> 输入「薛之谦昆明」-> 点搜索 -> 停在结果页。
  * 不点演出、不选场次/票档、不提交订单、不涉及支付。
  * 修复：只点屏幕顶部区域的搜索入口，避免误触首页活动横幅；
@@ -58,7 +58,7 @@ function topLimit() { return device.height * 0.16; }
 
 function visibleTexts() {
     var out = [];
-    var nodes = classNameMatches(/TextView|EditText/).find();
+    var nodes = textMatches(/.+/).find();
     for (var i = 0; i < nodes.length && out.length < 40; i++) {
         var t = nodes[i].text();
         if (t) out.push(t);
@@ -127,7 +127,7 @@ function openSearch() {
         } else {
             // 坐标兜底：只点顶部搜索栏区域，绝不点横幅区
             var x = Math.floor(device.width * 0.5);
-            var y = Math.floor(device.height * 0.075);
+            var y = Math.floor(device.height * 0.058);
             slog("控件未找到，坐标兜底点击顶部搜索栏 " + x + "," + y);
             click(x, y);
         }
@@ -147,7 +147,7 @@ function openSearch() {
 
 function main() {
     auto.waitFor();
-    toast("大麦搜索测试 v3（带日志回传） 启动");
+    toast("大麦搜索测试 v4（修复 press 异常） 启动");
     if (!launch(PKG)) {
         slog("打开大麦失败"); toast("打开大麦失败"); uploadLog(); return;
     }
@@ -163,12 +163,33 @@ function main() {
     sleep(600);
     input.setText(KEYWORD);
     sleep(800);
-    var btn = text("搜索").findOne(2000);
-    if (btn && btn.bounds().top < device.height * 0.25) {
-        btn.click();
+    pageSnapshot("输入关键词后");
+    if (currentPackage() !== PKG) {
+        slog("输入后不在大麦内，重新打开大麦重试");
+        launch(PKG);
+        sleep(3000);
+        var input2 = openSearch();
+        if (input2) { input2.click(); sleep(500); input2.setText(KEYWORD); sleep(800); }
+    }
+    var btn = null;
+    var btns = text("搜索").find();
+    for (var bi = 0; bi < btns.length; bi++) {
+        if (btns[bi].bounds().top < device.height * 0.3) { btn = btns[bi]; break; }
+    }
+    if (btn) {
+        slog("点击搜索按钮");
+        clickNode(btn);
     } else {
-        // 键盘回车兜底
-        press(66);
+        slog("未找到搜索按钮，尝试输入框回车动作");
+        var done = false;
+        try { done = input.performAction(0x01000000); } catch (e) { slog("回车动作异常：" + e); }
+        if (!done) {
+            // 键盘右下角搜索键坐标兜底
+            var kx = Math.floor(device.width * 0.92);
+            var ky = Math.floor(device.height * 0.94);
+            slog("坐标点击键盘搜索键 " + kx + "," + ky);
+            click(kx, ky);
+        }
     }
     sleep(3000);
     if (textContains("薛之谦").exists()) {
