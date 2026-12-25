@@ -1,5 +1,5 @@
 /**
- * 大麦搜索测试 v5（界面转储+失败截图）（AutoX.js）
+ * 大麦搜索测试 v6（真搜索提交+结果判定）（AutoX.js）
  * 只做：打开大麦 -> 点顶部搜索框 -> 输入「薛之谦昆明」-> 点搜索 -> 停在结果页。
  * 不点演出、不选场次/票档、不提交订单、不涉及支付。
  * 修复：只点屏幕顶部区域的搜索入口，避免误触首页活动横幅；
@@ -211,11 +211,12 @@ function openSearch() {
 
 function main() {
     auto.waitFor();
-    toast("大麦搜索测试 v5（界面转储+失败截图） 启动");
+    toast("大麦搜索测试 v6（真搜索提交+结果判定） 启动");
     if (!launch(PKG)) {
         slog("打开大麦失败"); toast("打开大麦失败"); uploadLog(); return;
     }
     sleep(3500);
+    for (var wi = 0; wi < 8 && text("广告").exists(); wi++) { slog("等待开屏广告结束"); sleep(1000); }
     pageSnapshot("打开大麦后"); dumpTree("打开大麦后");
     var input = openSearch();
     if (!input) {
@@ -244,27 +245,34 @@ function main() {
         slog("点击搜索按钮");
         clickNode(btn);
     } else {
-        slog("未找到搜索按钮，尝试输入框回车动作");
-        var done = false;
-        try { done = input.performAction(0x01000000); } catch (e) { slog("回车动作异常：" + e); }
-        if (!done) {
-            // 键盘右下角搜索键坐标兜底
-            var kx = Math.floor(device.width * 0.92);
-            var ky = Math.floor(device.height * 0.94);
-            slog("坐标点击键盘搜索键 " + kx + "," + ky);
-            click(kx, ky);
+        slog("未找到搜索按钮，尝试 shell 回车键");
+        try {
+            var sh = shell("input keyevent 66", false);
+            slog("shell 回车结果 code=" + sh.code);
+        } catch (e) { slog("shell 回车异常：" + e); }
+        sleep(1500);
+        if (text("取消").exists() && className("android.widget.EditText").exists()) {
+            slog("仍在搜索输入页，尝试点第一条搜索联想");
+            click(Math.floor(device.width * 0.5), Math.floor(device.height * 0.17));
         }
     }
     sleep(3000);
-    if (textContains("薛之谦").exists()) {
+    var onResults = false;
+    for (var ri = 0; ri < 6; ri++) {
+        var stillInput = text("取消").exists() && className("android.widget.EditText").exists();
+        var hasShow = textContains("薛之谦").exists() && !stillInput;
+        if (hasShow) { onResults = true; break; }
+        sleep(1000);
+    }
+    if (onResults) {
         toast("搜索成功，已停在结果页");
         slog("搜索成功，停在结果页。可见文字：" + visibleTexts().join(" | "));
     } else {
-        toast("已执行搜索，请确认结果页");
-        slog("未确认到薛之谦字样。可见文字：" + visibleTexts().join(" | "));
+        toast("搜索未提交成功，看日志");
+        slog("搜索未成功：仍停在输入页或未见结果。可见文字：" + visibleTexts().join(" | "));
     }
 }
 try { main(); } catch (e) { slog("脚本异常：" + e); pageSnapshot("异常时"); }
 pageSnapshot("结束时"); dumpTree("结束时");
-uploadDumpAndShot(!textContains("薛之谦").exists());
+uploadDumpAndShot(text("取消").exists() && className("android.widget.EditText").exists());
 uploadLog();
