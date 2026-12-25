@@ -1,1 +1,1 @@
-{"version": 3, "scripts": [{"name": "damai-search-test-v8.js", "path": "damai-search-test-v8.js", "title": "大麦搜索测试 v8（首页直达薛之谦昆明站）"}]}
+{"version": 4, "scripts": [{"name": "damai-search-test-v9.js", "path": "damai-search-test-v9.js", "title": "大麦搜索测试 v9（自动重试，停在结果/详情页）"}]}
